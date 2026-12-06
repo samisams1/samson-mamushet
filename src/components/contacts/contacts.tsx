@@ -40,29 +40,35 @@ function Contacts() {
     const handleContactForm = (e: React.FormEvent<HTMLFormElement>): void => {
         e.preventDefault();
     
-        if (name && email && message) {
+               if (name && email && message) {
             if (isEmail(email)) {
                 emailjs.sendForm(
-                    process.env.REACT_APP_YOUR_SERVICE_ID!,
-                    process.env.REACT_APP_YOUR_TEMPLATE_ID!,
-                    e.currentTarget, process.env.REACT_APP_YOUR_PUBLIC_KEY!
+                    process.env.NEXT_PUBLIC_YOUR_SERVICE_ID!,
+                    process.env.NEXT_PUBLIC_YOUR_TEMPLATE_ID!,
+                    formRef.current!,
+                    process.env.NEXT_PUBLIC_YOUR_PUBLIC_KEY!
                 )
                 .then((result) => {
                     console.log('success');
                     setSuccess(true);
-                    setErrMsg('');
+                    setErrMsg('Your message is sent successfully!');
+                    setOpen(true);
                     setName('');
                     setEmail('');
                     setMessage('');
-                    setOpen(false);
                 }, (error) => {
                     console.log(error.text);
+                    setSuccess(false);
+                    setErrMsg('Failed to send message. Please try again.');
+                    setOpen(true);
                 });
             } else {
+                setSuccess(false);
                 setErrMsg('Invalid email');
                 setOpen(true);
             }
         } else {
+            setSuccess(false);
             setErrMsg('Enter all the fields');
             setOpen(true);
         }
@@ -189,12 +195,12 @@ function Contacts() {
                               
                                     </React.Fragment>
                                 }
-                                style={{
-                                    backgroundColor: theme.primary,
-                                    color: theme.secondary,
-                                    fontFamily: 'var(--primaryFont)',
-                                }}
-                                message={errMsg}
+                               style={{
+            backgroundColor: success ? '#2E7D32' : theme.primary,
+            color: success ? '#FFFFFF' : theme.secondary,
+            fontFamily: 'var(--primaryFont)',
+            fontWeight: 600,
+        }}
                             />
                         </Snackbar>
                     </div>
